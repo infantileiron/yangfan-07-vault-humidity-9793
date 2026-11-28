@@ -10,6 +10,7 @@ export const api = {
   run: id => request('/runs/' + id),
   submit: data => request('/runs', { method: 'POST', body: data }),
   review: (id, data) => request('/runs/' + id + '/review', { method: 'POST', body: data }),
+  backfill: (id, data) => request('/runs/' + id + '/backfill', { method: 'POST', body: data }),
   reviews: () => request('/reviews'),
   audit: () => request('/audit'),
   download: path => request(path, { download: true }),

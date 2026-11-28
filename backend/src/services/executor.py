@@ -6,6 +6,7 @@ from datetime import timedelta
 from sqlalchemy import and_, or_, select, update
 
 from src.business.algorithm import analyze
+from src.business.inspection import build_plan
 from src.business.profile import PROFILE
 from src.config.settings import ARTIFACTS, Session
 from src.constants.workflow import Stage
@@ -43,7 +44,8 @@ def claim():
         run.started_at = utcnow()
         run.attempts += 1
         dataset = db.get(Dataset, run.dataset_id)
-        return run.id, run.lease, run.parameter, dataset.rows
+        selection = run.selection
+        return run.id, run.lease, run.parameter, dataset.rows, selection
 
 
 def verify_result(result):
@@ -62,12 +64,16 @@ def verify_result(result):
 
 
 def execute(job):
-    run_id, lease, parameter, rows = job
+    run_id, lease, parameter, rows, selection = job
     artifact = None
     result = None
     error = None
     try:
-        result = verify_result(analyze(rows, parameter))
+        result = verify_result(analyze(rows, parameter, selection))
+        result["inspection"] = build_plan(
+            result["rows"], parameter, result["selection"]["method_key"], run_id,
+            PROFILE["inspection"]["sample_rooms"],
+        )
         artifact = f"{run_id}-{lease}.csv"
         path = ARTIFACTS / artifact
         temporary = path.with_suffix(".tmp")

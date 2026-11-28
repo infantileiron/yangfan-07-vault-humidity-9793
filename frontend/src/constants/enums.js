@@ -8,4 +8,5 @@ export const auditActions = {
   run_failed: '计算失败',
   review_approve: '签发交接',
   review_hold: '暂缓交接',
+  backfill_recorded: '回填实测',
 };

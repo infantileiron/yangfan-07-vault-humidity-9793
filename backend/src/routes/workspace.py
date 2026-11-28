@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 from src.business.profile import PROFILE
 from src.controllers import workspace
 from src.routes.dependencies import analyst, current_account, reviewer
-from src.schemas.requests import Import, ReviewRequest, RunRequest
+from src.schemas.requests import BackfillRequest, Import, ReviewRequest, RunRequest
 from src.services import audit, datasets, exports, reviews, runs
 
 router = APIRouter(dependencies=[Depends(current_account)])
@@ -46,6 +46,11 @@ router.add_api_route("/runs/{run_id}/handoff.csv", exports.signed_download, meth
 @router.post("/runs/{run_id}/review", status_code=201)
 def review_run(run_id: str, body: ReviewRequest, account=Depends(reviewer)):
     return reviews.sign(run_id, body, account.email)
+
+
+@router.post("/runs/{run_id}/backfill", status_code=201)
+def backfill_run(run_id: str, body: BackfillRequest, account=Depends(reviewer)):
+    return reviews.backfill(run_id, body, account.email)
 
 
 router.add_api_route("/reviews", reviews.list_reviews, methods=["GET"])

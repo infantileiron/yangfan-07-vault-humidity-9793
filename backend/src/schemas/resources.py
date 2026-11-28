@@ -31,6 +31,7 @@ def review_view(review):
     return {
         "id": review.id, "run_id": review.run_id, "decision": review.decision,
         "samples": review.samples, "note": review.note, "reviewer": review.reviewer,
+        "readings": review.readings, "comparison": review.comparison,
         "created_at": utc(review.created_at),
     }
 

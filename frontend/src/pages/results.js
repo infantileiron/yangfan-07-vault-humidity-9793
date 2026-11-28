@@ -30,11 +30,15 @@ export async function resultsPage(profile, account, id) {
     };
   }
   const result = run.result;
+  const plan = result.inspection;
+  const selection = result.selection;
   return {
     html: intro + `<div class="board results-board"><aside class="side">
       <h2>本次口径</h2><dl class="meta"><dt>${e(profile.parameter.label)}</dt><dd>${e(run.parameter)}</dd>
       <dt>数据版本</dt><dd><a href="#datasets/${run.dataset_id}">${shortId(run.dataset_id)}</a></dd>
       </dl><p class="muted">${e(profile.downstream)}</p>
+      ${selection ? `<dl class="meta"><dt>预测选型</dt><dd>${e(selection.method)}</dd></dl>
+      <p class="muted">${e(selection.rationale)}</p>` : ''}
       <a class="button" href="#handoff/${run.id}">查看签审</a>
       </aside><section class="work">
       <h2>${e(result.summary)}</h2>
@@ -42,6 +46,11 @@ export async function resultsPage(profile, account, id) {
       ${resultChart(result.rows, profile.chart)}
       <h3>${e(profile.labels.action)}</h3>
       ${table(profile.result_columns, result.rows)}
+      ${plan ? `<h3>下一班抽查名单</h3><p>${e(plan.rule)}</p>
+      ${table([
+        {key:'room',label:'地下库房'}, {key:'role',label:'本班安排'},
+        {key:'chance',label:'抽中概率'}, {key:'forecast_rh',label:'签发选型预测（%）'},
+      ], plan.items, (row, column, value) => column.key === 'chance' ? e((Number(value) * 100).toFixed(1) + '%') : e(value))}` : ''}
       <details class="details"><summary>计算说明</summary><ul>${result.notes.map(note => '<li>' + e(note) + '</li>').join('')}</ul></details>
       </section></div>`,
     mount,
